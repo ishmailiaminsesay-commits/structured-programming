@@ -1,0 +1,119 @@
+#  Attendance Tracker System
+
+SCHEDULE = [
+    {"module": "Computerized Mathematics", "day": "Monday", "time": "09:00-10:30"},
+    {"module": "Structured Programming", "day": "Monday", "time": "10:45-12:15"},
+    {"module": "Principles of Software Engineering", "day": "Tuesday", "time": "09:00-10:30"},
+    {"module": "Intro to Multimedia", "day": "Tuesday", "time": "10:45-12:15"},
+    {"module": "Data Communication", "day": "Wednesday", "time": "09:00-10:30"},
+    {"module": "Intro to Databases", "day": "Wednesday", "time": "10:45-12:15"}
+]
+
+def print_schedule():
+    print("\n Attendance Tracker Schedule")
+    print("Module\t\t\tDay\t\tTime")
+    print("---------------------------------------------------")
+    for session in SCHEDULE:
+        print(f"{session['module']:<30}{session['day']:<12}{session['time']}")
+
+def ask_for_students():
+    while True:
+        try:
+            count = int(input("\nEnter the number of students to track attendance for: "))
+            if count > 0:
+                return count
+            print("Please enter a positive number.")
+        except ValueError:
+            print("Invalid input. Please enter an integer.")
+
+def ask_student_info(index):
+    print(f"\nStudent {index}:")
+    name = input("Enter student name: ").strip()
+    while not name:
+        print("Name cannot be empty.")
+        name = input("Enter student name: ").strip()
+
+    while True:
+        student_id = input("Enter student ID: ").strip()
+        if student_id.isdigit():
+            return name, int(student_id)
+        print("Invalid ID. Please enter numeric digits only.")
+
+def ask_attendance(student_name):
+    attendance = {}
+    print(f"\nRecording attendance for {student_name}:")
+    for session in SCHEDULE:
+        prompt = f"Present for '{session['module']}' on {session['day']} at {session['time']}? (P/A): "
+        while True:
+            response = input(prompt).strip().upper()
+            if response in {"P", "A"}:
+                attendance[session['module']] = (response == "P")
+                break
+            print("Invalid entry. Enter P for present or A for absent.")
+    return attendance
+
+def attendance_percentage(attendance):
+    if not attendance:
+        return 0.0
+    present = sum(attendance.values())
+    return present / len(attendance) * 100.0
+
+def print_student_summary(students):
+    print("\nAttendance Summary")
+    header = "Name\tStudent ID\tAttendance %"
+    print(header)
+    print("-" * len(header))
+    for student in students:
+        print(f"{student['name']}\t{student['student_id']}\t{student['attendance_percentage']:.0f}%")
+
+def print_detailed_attendance(students):
+    print("\nDetailed Attendance Records")
+    for student in students:
+        details = ", ".join(
+            f"{module}: {'Present' if present else 'Absent'}"
+            for module, present in student['attendance'].items()
+        )
+        print(f"{student['name']} ({student['student_id']}): {details}")
+
+
+def print_overall_report(students):
+    if not students:
+        return
+    total_students = len(students)
+    total_sessions = len(SCHEDULE) * total_students
+    total_present = sum(
+        sum(1 for present in student['attendance'].values() if present)
+        for student in students
+    )
+    overall_percent = total_present / total_sessions * 100 if total_sessions else 0
+    print("\nOverall Attendance Report")
+    print(f"Total students tracked: {total_students}")
+    print(f"Total sessions: {total_sessions}")
+    print(f"Total present entries: {total_present}")
+    print(f"Total absent entries: {total_sessions - total_present}")
+    print(f"Average classroom attendance: {overall_percent:.1f}%")
+
+def main():
+    print("Welcome to the  Attendance Tracker System!")
+    print_schedule()
+    student_count = ask_for_students()
+
+    students = []
+    for index in range(1, student_count + 1):
+        name, student_id = ask_student_info(index)
+        attendance = ask_attendance(name)
+        percent = attendance_percentage(attendance)
+        students.append({
+            "name": name,
+            "student_id": student_id,
+            "attendance": attendance,
+            "attendance_percentage": percent
+        })
+
+    print_student_summary(students)
+    print_detailed_attendance(students)
+    print_overall_report(students)
+    print("\nThank you for using the  Attendance Tracker System!")
+
+if __name__ == "__main__":
+    main()
